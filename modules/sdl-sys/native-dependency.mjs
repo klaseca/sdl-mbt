@@ -94,13 +94,8 @@ export const nativeProvider = {
  * @returns {NativeDependency}
  */
 export function resolveNativeDependency(config, target) {
-  const moonBuildInput = readMoonBuildInput()
-  const environment = moonBuildInput.env
-  const resolvedTarget = target ??
-    readMoonTarget(moonBuildInput) ?? {
-      platform: process.platform,
-      architecture: process.arch,
-    }
+  const environment = process.env
+  const resolvedTarget = target ?? readMoonHost()
   const layout = {
     platform: config.platformAliases?.[resolvedTarget.platform] ?? resolvedTarget.platform,
     architecture:
@@ -172,52 +167,13 @@ function resolveEnvInstallPath(context, variable, installLayout) {
   return dependency
 }
 
-function readMoonBuildInput() {
-  let source
-  try {
-    source = fs.readFileSync(process.stdin.fd, 'utf8')
-  } catch (error) {
-    throw new Error('Failed to read MoonBit prebuild input from stdin', { cause: error })
+function readMoonHost() {
+  const platform = process.env.MOON_HOST_OS
+  const architecture = process.env.MOON_HOST_ARCH
+  if (!platform || !architecture) {
+    throw new Error('MoonBit prebuild requires MOON_HOST_OS and MOON_HOST_ARCH; run it through moon')
   }
-
-  if (source.trim() === '') {
-    throw new Error('Received empty MoonBit prebuild input on stdin')
-  }
-
-  let parsed
-  try {
-    parsed = JSON.parse(source)
-  } catch (error) {
-    throw new Error('Received invalid JSON from MoonBit', { cause: error })
-  }
-
-  if (
-    !isObject(parsed) ||
-    !isObject(parsed.env) ||
-    !isObject(parsed.paths) ||
-    typeof parsed.paths.module_root !== 'string' ||
-    parsed.paths.module_root === ''
-  ) {
-    throw new Error(
-      'MoonBit prebuild input must contain an env object and paths.module_root string',
-    )
-  }
-  return parsed
-}
-
-function isObject(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function readMoonTarget(moonBuildInput) {
-  const target = moonBuildInput.build?.target
-  return isObject(target) &&
-    typeof target.os === 'string' &&
-    target.os !== '' &&
-    typeof target.arch === 'string' &&
-    target.arch !== ''
-    ? { platform: target.os, architecture: target.arch }
-    : undefined
+  return { platform, architecture }
 }
 
 function createMoonDependency(context, dependency) {

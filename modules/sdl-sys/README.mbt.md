@@ -78,7 +78,9 @@ materializes owned MoonBit event values before reusing native storage.
 The module targets native builds and uses `--moonbit-unstable-prebuild` to emit
 compiler options and semantic link configuration.
 
-The prebuild script requires Node.js.
+The prebuild script requires Node.js. It reads the build environment directly
+from environment variables and writes compiler and linker configuration as JSON
+to standard output.
 
 A shared SDL installation is discovered from the first successful source in
 this order:
@@ -127,11 +129,10 @@ Set `MOON_NATIVE_RESOLVE_DEBUG=1` to print the detected target, every attempted
 dependency source, and the reason rejected candidates were not used. Diagnostic
 messages are written to standard error and do not affect the prebuild JSON.
 
-The resolver uses the target information supplied by MoonBit when available.
-Current MoonBit versions do not provide it to prebuild scripts, so native
-dependency discovery falls back to the host operating system and architecture.
-Cross-compilation therefore requires future MoonBit target metadata or an
-explicit target when reusing the resolver directly.
+Native dependency discovery uses `MOON_HOST_OS` and `MOON_HOST_ARCH`, supplied by
+MoonBit. These describe the host operating system and architecture, not a
+cross-compilation target. Cross-compilation therefore requires future MoonBit
+target metadata or an explicit target when reusing the resolver directly.
 
 `pkg-config` results are accepted only when their linker inputs can be expressed
 as semantic library names and search paths. Unsupported options such as

@@ -68,11 +68,12 @@ If automatic discovery fails, set `MOON_NATIVE_RESOLVE_DEBUG=1` before running
 `moon` to print every attempted dependency source and its rejection reason to
 standard error.
 
-Current MoonBit prebuild input does not expose the compilation target, so
-automatic discovery uses the host operating system and architecture. It is
-intended for native host builds; cross-compilation needs target metadata from
-MoonBit. Set `VCPKG_TARGET_TRIPLET` when vcpkg contains multiple compatible
-triplets or its automatic choice does not match the configured compiler.
+The prebuild script reads the build environment directly from environment
+variables. `MOON_HOST_OS` and `MOON_HOST_ARCH`, supplied by MoonBit, select the
+native library layout. They describe the host, so automatic discovery supports
+native host builds; cross-compilation still needs target metadata from MoonBit.
+Set `VCPKG_TARGET_TRIPLET` when vcpkg contains multiple compatible triplets or
+its automatic choice does not match the configured compiler.
 
 Clone the SDL submodule and install the generator dependency only when
 developing or regenerating the bindings:
