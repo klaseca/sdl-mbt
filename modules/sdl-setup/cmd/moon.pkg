@@ -1,0 +1,7 @@
+import {
+  "klaseca/sdl-setup" @setup,
+  "moonbitlang/core/argparse",
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")

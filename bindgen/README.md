@@ -21,7 +21,17 @@ npm run bindgen
 ```
 
 The generator reads headers from `externals/SDL/include/SDL3` and writes
-MoonBit and C output to `modules/sdl-sys/src`.
+MoonBit and C output to `modules/sdl-sys/src`. It records the version from
+`SDL_version.h` in `sdl_version_gen.json` for the build check and in
+`modules/sdl-setup/version_gen.mbt` for setup.
+
+### Updating SDL release checksums
+
+When SDL changes or the generated checksums are missing, bindgen reads the
+SHA-256 digests for the source ZIP, Windows VC ZIP and macOS DMG from the
+[SDL release](https://github.com/libsdl-org/SDL/releases) via the GitHub API.
+Review the changes in `modules/sdl-setup/version_gen.mbt` before committing.
+Subsequent runs reuse those checksums offline.
 
 ## Local Configuration
 

@@ -24,6 +24,7 @@
     "rect_stub_gen.c",
     "render_gen.mbt",
     "render_stub_gen.c",
+    "sdl_version_gen.json",
     "timer_gen.mbt",
     "timer_stub_gen.c",
     "tray_gen.mbt",

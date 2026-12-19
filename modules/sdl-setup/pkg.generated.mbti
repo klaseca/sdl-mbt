@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "klaseca/sdl-setup"
+
+import {
+  "klaseca/artifacts",
+}
+
+// Values
+pub async fn export_runtime(@artifacts.Artifact, String) -> Unit
+
+pub async fn export_selected_runtime(String, target_dir? : String) -> Unit
+
+pub async fn prepare(target_dir? : String, from_source? : Bool, refresh? : Bool, offline? : Bool) -> @artifacts.Artifact
+
+pub async fn reinstall(target_dir? : String, from_source? : Bool) -> @artifacts.Artifact
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
