@@ -25,6 +25,7 @@ const debugVariable = 'MOON_NATIVE_RESOLVE_DEBUG'
 /**
  * @typedef {object} NativeDependencyConfig
  * @property {string} packageName
+ * @property {string} [setupCommand]
  * @property {string[]} headers
  * @property {NativeLibraryConfig} library
  * @property {NativeProvider[]} providers
@@ -71,6 +72,7 @@ const debugVariable = 'MOON_NATIVE_RESOLVE_DEBUG'
 /**
  * @typedef {object} NativeProviderFactory
  * @property {(variable: string, installLayout: NativeInstallLayout) => NativeProvider} envInstallPath
+ * @property {(root: string, installLayout: NativeInstallLayout, setupCommand: string) => NativeProvider} projectInstallPath
  * @property {(packageName: string) => NativeProvider} pkgConfig
  * @property {(installLayout: NativeInstallLayout) => NativeProvider} vcpkg
  * @property {(installLayout: NativeInstallLayout) => NativeProvider} cmakePrefixPath
@@ -81,6 +83,13 @@ const debugVariable = 'MOON_NATIVE_RESOLVE_DEBUG'
 export const nativeProvider = {
   envInstallPath: (variable, installLayout) => (context) =>
     resolveEnvInstallPath(context, variable, installLayout),
+  projectInstallPath: (root, installLayout, setupCommand) => (context) => {
+    const dependency = resolveInstallPath(context, installLayout, 'project SDK', root)
+    if (!dependency) {
+      throw resolutionError(context, `Project SDK is incomplete. Run ${setupCommand} --reinstall with the original setup options.`)
+    }
+    return dependency
+  },
   pkgConfig: (packageName) => (context) => resolvePkgConfig(context, packageName),
   vcpkg: (installLayout) => (context) => resolveVcpkg(context, installLayout),
   cmakePrefixPath: (installLayout) => (context) =>
@@ -132,10 +141,9 @@ function discoverNativeDependency(context) {
     }
   }
 
-  throw resolutionError(
-    context,
-    `Could not resolve a native dependency for ${context.config.packageName}.`,
-  )
+  const { packageName, setupCommand } = context.config
+  const hint = setupCommand ? ` Run ${setupCommand} from the project root.` : ''
+  throw resolutionError(context, `Could not resolve a native dependency for ${packageName}.${hint}`)
 }
 
 function resolveEnvInstallPath(context, variable, installLayout) {
@@ -676,6 +684,9 @@ function resolutionError(context, message) {
 }
 
 function toFlagPath(value) {
+  // MSVC does not recognize a Windows verbatim prefix after conversion to slashes.
   const normalized = value.replaceAll(path.sep, '/')
+    .replace(/^\/\/\?\/([A-Za-z]:\/)/, '$1')
+    .replace(/^\/\/\?\/UNC\//i, '//')
   return /\s/.test(normalized) ? `"${normalized.replaceAll('"', '\\"')}"` : normalized
 }

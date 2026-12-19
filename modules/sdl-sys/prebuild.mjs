@@ -2,6 +2,12 @@
 
 import path from 'node:path'
 import { nativeProvider, resolveNativeDependency } from './native-dependency.mjs'
+import { projectSdk, runtimePaths, windowsRuntime } from './project-sdk.mjs'
+import sdlVersion from './src/sdl_version_gen.json' with { type: 'json' }
+
+const setupCommand = 'moonx klaseca/sdl-setup/cmd'
+
+const installed = process.env.SDL3_INSTALL_PATH ? null : projectSdk('sdl', sdlVersion.version, setupCommand)
 
 const sdlInstallLayout = {
   includeDirectories: (installPath) => [path.join(installPath, 'include')],
@@ -21,9 +27,13 @@ const sdlInstallLayout = {
 
 const sdl = resolveNativeDependency({
   packageName: 'klaseca/sdl-sys',
+  setupCommand,
   headers: ['SDL3/SDL.h'],
   providers: [
     nativeProvider.envInstallPath('SDL3_INSTALL_PATH', sdlInstallLayout),
+    ...(installed ? [
+      nativeProvider.projectInstallPath(installed, sdlInstallLayout, setupCommand),
+    ] : []),
     nativeProvider.pkgConfig('sdl3'),
     nativeProvider.vcpkg(sdlInstallLayout),
     nativeProvider.cmakePrefixPath(sdlInstallLayout),
@@ -51,11 +61,16 @@ const sdl = resolveNativeDependency({
   },
 })
 
+const directories = sdl.linkConfig.link_search_paths
+const runtime = !installed ? null : process.env.MOON_HOST_OS === 'windows'
+  ? windowsRuntime('sdl', 'SDL3.dll', [...directories, path.join(installed, 'bin')], setupCommand)
+  : { linkFlags: runtimePaths(directories, path.join(installed, 'Frameworks')) }
+
 process.stdout.write(
   JSON.stringify({
     vars: {
-      SDL_STUB_CC_FLAGS: sdl.compileFlags,
+      SDL_STUB_CC_FLAGS: `${sdl.compileFlags}${runtime?.compileFlags ?? ''}`,
     },
-    link_configs: [sdl.linkConfig],
+    link_configs: [{ ...sdl.linkConfig, ...(runtime ? { link_flags: runtime.linkFlags } : {}) }],
   }),
 )

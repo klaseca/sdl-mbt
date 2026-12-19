@@ -40,6 +40,7 @@ options(
     "properties_stub_gen.c",
     "rect_stub_gen.c",
     "render_stub_gen.c",
+    "runtime_preload.c",
     "timer_stub_gen.c",
     "tray_stub_gen.c",
     "tray_callback_stub.c",

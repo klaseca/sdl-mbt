@@ -17,6 +17,10 @@ Add the module as a dependency from another MoonBit module:
 moon add klaseca/sdl-sys
 ```
 
+Follow the [setup instructions](https://github.com/klaseca/sdl-mbt#using-the-installed-library)
+to prepare SDL once for the application, or configure an
+[existing SDL installation](#native-configuration).
+
 ## Optional string parameters
 
 `create_renderer(window, None)` passes `NULL` to SDL, which chooses a rendering
@@ -75,7 +79,7 @@ materializes owned MoonBit event values before reusing native storage.
 
 ## Native Configuration
 
-The module targets native builds and uses `--moonbit-unstable-prebuild` to emit
+The FFI package targets native builds and uses `--moonbit-unstable-prebuild` to emit
 compiler options and semantic link configuration.
 
 The prebuild script requires Node.js. It reads the build environment directly
@@ -86,6 +90,7 @@ A shared SDL installation is discovered from the first successful source in
 this order:
 
 - an explicit `SDL3_INSTALL_PATH`;
+- the project installation selected by `klaseca/sdl-setup`;
 - `pkg-config sdl3`;
 - a vcpkg installed tree selected through `VCPKG_INSTALLED_DIR` or
   `VCPKG_ROOT`;

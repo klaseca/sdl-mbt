@@ -10,16 +10,22 @@ The API is still young and may change while the binding grows.
 
 ## Installation
 
-Add the module as a dependency from another MoonBit module:
+Add the dependency from the application module containing `moon.mod`.
+From a workspace root, use `moon -C <member> add klaseca/sdl` instead.
 
 ```sh
 moon add klaseca/sdl
 ```
 
-Native builds also need the SDL setup required by `klaseca/sdl-sys`: headers,
-link library, and runtime shared library. Consuming this module does not require
-running the binding generator. `npm install` and `npm run bindgen` are only
-needed when changing the generated `sdl-sys` API in this repository.
+Run setup from the workspace root containing `moon.work` or from the
+standalone application root containing `moon.mod`.
+
+```sh
+moonx klaseca/sdl-setup/cmd
+```
+
+See the [SDL setup instructions](https://github.com/klaseca/sdl-mbt#using-the-installed-library)
+for prerequisites and build options.
 
 ## Application Loop
 
