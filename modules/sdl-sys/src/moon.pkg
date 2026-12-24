@@ -25,6 +25,8 @@ import {
   "moonbitlang/core/env",
 } for "test"
 
+pkgtype(kind: "library")
+
 options(
   link: { "native": { "stub-cc-flags": "${build.SDL_STUB_CC_FLAGS}" } },
   "native-stub": [

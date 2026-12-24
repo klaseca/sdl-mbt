@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "klaseca/sdl"
 
 import {
@@ -150,9 +150,7 @@ pub fn FSize::equal(Self, Self) -> Bool
 pub fn FSize::not_equal(Self, Self) -> Bool
 pub fn FSize::to_repr(Self) -> @debug.Repr
 
-pub struct GlContext {
-  // private fields
-}
+type GlContext
 pub fn GlContext::GlContext(Window) -> Self raise SdlError
 pub fn GlContext::destroy(Self) -> Unit raise SdlError
 pub fn GlContext::make_current(Self) -> Unit raise SdlError
@@ -172,9 +170,7 @@ pub fn KeyboardEvent::equal(Self, Self) -> Bool
 pub fn KeyboardEvent::not_equal(Self, Self) -> Bool
 pub fn KeyboardEvent::to_repr(Self) -> @debug.Repr
 
-pub struct Menu {
-  // private fields
-}
+type Menu
 pub fn Menu::Menu() -> Self
 pub fn Menu::append(Self, Self) -> Self
 pub fn Menu::button(Self, label~ : String, on_click? : () -> Unit, enabled? : Bool) -> Self

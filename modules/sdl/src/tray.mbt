@@ -18,8 +18,8 @@ priv trait MenuElement {
 }
 
 ///|
-pub struct Menu {
-  priv elements : Array[&MenuElement]
+struct Menu {
+  elements : Array[&MenuElement]
 }
 
 ///|

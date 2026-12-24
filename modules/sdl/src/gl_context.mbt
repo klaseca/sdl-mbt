@@ -1,9 +1,9 @@
 ///|
 /// An OpenGL context owned by the creating UI thread. Dispose it before its
 /// window; make it current before rendering or destroying graphics resources.
-pub struct GlContext {
-  priv raw : Ref[@sys.GLContext?]
-  priv window : Window
+struct GlContext {
+  raw : Ref[@sys.GLContext?]
+  window : Window
 }
 
 ///|
